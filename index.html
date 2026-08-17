@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>七夕快乐 · 致我的宝贝</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --pink: #ff9a9e;
+    --deep-pink: #ff6b6b;
+    --gold: #ffd93d;
+    --violet: #e7b8ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #05060f;
+    font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  canvas { position: fixed; inset: 0; display: block; }
+  #stars { z-index: 1; }
+  #fireworks { z-index: 2; pointer-events: none; }
+
+  .content {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    pointer-events: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .content::-webkit-scrollbar { width: 0; display: none; }
+
+  .content-inner {
+    text-align: center;
+    margin: auto 0;
+    padding: 20px 0;
+  }
+
+  /* ---- 爱心 ---- */
+  .heart-wrap { margin-bottom: 10px; animation: breathe 2.6s ease-in-out infinite; }
+  .heart-wrap svg { width: clamp(60px, 12vw, 90px); height: auto; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.14); }
+  }
+
+  /* ---- 标题 ---- */
+  .title {
+    font-family: 'Ma Shan Zheng', 'STKaiti', cursive;
+    font-size: clamp(52px, 11vw, 104px);
+    line-height: 1.05;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, #ffd3e0 0%, #ff9a9e 30%, #ff6b6b 55%, #ffd93d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px rgba(255, 150, 170, 0.55));
+    animation: glow 3.5s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(255,150,170,.45)); }
+    50% { filter: drop-shadow(0 0 22px rgba(255,190,140,.85)); }
+  }
+
+  .subtitle {
+    margin-top: 8px;
+    font-size: clamp(13px, 3.4vw, 17px);
+    letter-spacing: 0.35em;
+    color: rgba(255, 220, 235, 0.75);
+  }
+
+  /* ---- 情书 ---- */
+  .letter {
+    margin-top: clamp(26px, 5vh, 48px);
+    max-width: 620px;
+    max-height: 45vh;
+    overflow-y: auto;
+    padding: 20px 24px;
+    background: rgba(5, 6, 15, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 190, 210, 0.2);
+    font-size: clamp(17px, 4.5vw, 22px);
+    line-height: 2;
+    white-space: pre-line;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.8);
+    pointer-events: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .letter::-webkit-scrollbar { width: 6px; }
+  .letter::-webkit-scrollbar-track { background: rgba(255,255,255,0.08); border-radius: 3px; }
+  .letter::-webkit-scrollbar-thumb { background: rgba(255,190,210,0.5); border-radius: 3px; }
+  .letter::-webkit-scrollbar-thumb:hover { background: rgba(255,190,210,0.8); }
+  .letter .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: #ffb6c9;
+    vertical-align: -2px;
+    margin-left: 2px;
+    animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .sign {
+    margin-top: 22px;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(22px, 5.5vw, 30px);
+    color: #ffd3e0;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 1.4s ease, transform 1.4s ease;
+  }
+  .sign.show { opacity: 1; transform: translateY(0); }
+
+  /* ---- 底部提示 ---- */
+  .hint {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    z-index: 4;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: rgba(255, 225, 235, 0.6);
+    pointer-events: none;
+    animation: floaty 2.8s ease-in-out infinite;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, -7px); }
+  }
+
+  /* ---- 音乐按钮 ---- */
+  .music {
+    position: fixed;
+    right: 20px;
+    top: 20px;
+    z-index: 5;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(255, 190, 210, 0.4);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(6px);
+    color: #ffc7d8;
+    font-size: 22px;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .music:hover { transform: scale(1.08); box-shadow: 0 0 18px rgba(255,150,180,.5); }
+  .music.playing {
+    border-color: rgba(255, 217, 61, 0.7);
+    animation: spin 5s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <canvas id="fireworks"></canvas>
+
+  <div class="content">
+    <div class="content-inner">
+      <div class="heart-wrap">
+        <svg viewBox="0 0 32 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff9a9e"/>
+              <stop offset="55%" stop-color="#ff6b6b"/>
+              <stop offset="100%" stop-color="#ff4d6d"/>
+            </linearGradient>
+          </defs>
+          <path d="M16 28.7 C -6 19 2 2 9 2 C 13 2 16 6 16 8 C 16 6 19 2 23 2 C 30 2 38 19 16 28.7 Z"
+                fill="url(#hg)" filter="drop-shadow(0 0 8px rgba(255,90,120,.8))"/>
+        </svg>
+      </div>
+
+      <h1 class="title">七夕快乐</h1>
+      <p class="subtitle">HAPPY QIXI FESTIVAL · 致我的宝贝</p>
+
+      <div class="letter" id="letter"></div>
+      <p class="sign" id="sign">—— 爱你的我</p>
+    </div>
+  </div>
+
+  <button class="music" id="musicBtn" aria-label="播放音乐">🎵</button>
+  <div class="hint">点击屏幕 · 绽放烟花 ✨</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 工具 ================= */
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+
+  const COLORS = ['#ff6b6b', '#ff9a9e', '#ffd93d', '#ff8a5c', '#ffc0cb', '#ff7eb3', '#e7b8ff', '#fff1f5'];
+
+  /* ================= 画布 ================= */
+  const starsCanvas = document.getElementById('stars');
+  const fireCanvas = document.getElementById('fireworks');
+  const sctx = starsCanvas.getContext('2d');
+  const fctx = fireCanvas.getContext('2d');
+
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = window.devicePixelRatio || 1;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    [starsCanvas, fireCanvas].forEach((c) => {
+      c.width = W * DPR;
+      c.height = H * DPR;
+      c.style.width = W + 'px';
+      c.style.height = H + 'px';
+    });
+    sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    initStars();
+  }
+  window.addEventListener('resize', resize);
+
+  /* ================= 星空 ================= */
+  let stars = [];
+  function initStars() {
+    stars = [];
+    const count = Math.floor(W * H / 9000);
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: rand(0.3, 1.5),
+        tw: rand(0.5, 2.5),
+        phase: Math.random() * Math.PI * 2,
+        hue: pick(['255,255,255', '255,220,235', '255,235,180'])
+      });
+    }
+  }
+
+  function drawStars(t) {
+    sctx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t / 1000 * s.tw + s.phase));
+      sctx.fillStyle = 'rgba(' + s.hue + ',' + a.toFixed(3) + ')';
+      sctx.beginPath();
+      sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      sctx.fill();
+    }
+  }
+
+  /* ================= 流星 ================= */
+  let meteors = [];
+  let nextMeteor = performance.now() + 1500;
+
+  function spawnMeteor(initial) {
+    meteors.push({
+      x: rand(W * 0.15, W * 0.9),
+      y: initial ? rand(-20, H * 0.25) : -20,
+      angle: rand(Math.PI * 0.25, Math.PI * 0.42),
+      speed: rand(6, 11),
+      len: rand(70, 140),
+      life: 1
+    });
+  }
+
+  function drawMeteors(t) {
+    if (t > nextMeteor) {
+      spawnMeteor(false);
+      nextMeteor = t + rand(1800, 4200);
+    }
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      const vx = Math.cos(m.angle) * m.speed;
+      const vy = Math.sin(m.angle) * m.speed;
+      m.x += vx;
+      m.y += vy;
+      m.life -= 0.004;
+      if (m.life <= 0 || m.y > H + 120 || m.x > W + 120) { meteors.splice(i, 1); continue; }
+
+      const tx = m.x - vx * m.len;
+      const ty = m.y - vy * m.len;
+      const g = sctx.createLinearGradient(m.x, m.y, tx, ty);
+      g.addColorStop(0, 'rgba(255,255,255,' + m.life.toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      sctx.strokeStyle = g;
+      sctx.lineWidth = 1.4;
+      sctx.beginPath();
+      sctx.moveTo(m.x, m.y);
+      sctx.lineTo(tx, ty);
+      sctx.stroke();
+    }
+  }
+
+  /* ================= 烟花 ================= */
+  let rockets = [];
+  let particles = [];
+
+  function explode(x, y) {
+    const n = Math.floor(rand(55, 95));
+    const color = pick(COLORS);
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const sp = rand(1.2, 5.5);
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        life: 1,
+        decay: rand(0.010, 0.022),
+        color,
+        trail: []
+      });
+    }
+  }
+
+  function launchRocket() {
+    rockets.push({
+      x: rand(W * 0.15, W * 0.85),
+      y: H + 10,
+      targetY: rand(H * 0.18, H * 0.45),
+      vy: -rand(7, 10.5),
+      color: pick(COLORS),
+      trail: []
+    });
+  }
+
+  function drawFireworks() {
+    fctx.clearRect(0, 0, W, H);
+
+    // 火箭
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.trail.push({ x: r.x, y: r.y });
+      if (r.trail.length > 12) r.trail.shift();
+      r.x += rand(-1, 1);
+      r.y += r.vy;
+      r.vy *= 0.985;
+
+      for (let j = 0; j < r.trail.length; j++) {
+        const p = r.trail[j];
+        const a = (j / r.trail.length) * 0.7;
+        fctx.fillStyle = r.color;
+        fctx.globalAlpha = a;
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+        fctx.fill();
+      }
+      fctx.globalAlpha = 1;
+      fctx.fillStyle = '#fff';
+      fctx.beginPath();
+      fctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+      fctx.fill();
+
+      if (r.y <= r.targetY || r.vy > -1) {
+        explode(r.x, r.y);
+        rockets.splice(i, 1);
+      }
+    }
+
+    // 粒子
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 7) p.trail.shift();
+      p.vx *= 0.985;
+      p.vy = p.vy * 0.985 + 0.045;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+
+      for (let j = 0; j < p.trail.length; j++) {
+        const t = p.trail[j];
+        fctx.globalAlpha = (j / p.trail.length) * p.life * 0.6;
+        fctx.fillStyle = p.color;
+        fctx.beginPath();
+        fctx.arc(t.x, t.y, 1.1, 0, Math.PI * 2);
+        fctx.fill();
+      }
+      fctx.globalAlpha = p.life;
+      fctx.fillStyle = p.color;
+      fctx.beginPath();
+      fctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
+      fctx.fill();
+    }
+    fctx.globalAlpha = 1;
+  }
+
+  /* ================= 情书打字机 ================= */
+  const MESSAGE =
+    '宝贝，七夕快乐。\n\n' +
+    '有人说浪漫是轰轰烈烈，\n' +
+    '可遇见你之后我才明白，\n' +
+    '浪漫是每天醒来第一个想到你，\n' +
+    '是牵你的手走过春夏秋冬，\n' +
+    '是把平凡的日子，过成我们的小确幸。\n\n' +
+    '这世上有漫天的星星，\n' +
+    '可我的眼里只装得下你这一颗。\n' +
+    '银河那么宽，思念那么长，\n' +
+    '我最想做的事，\n' +
+    '就是和你一起，把"我们"写成一辈子的故事。\n\n' +
+    '不止七夕，想和你朝朝夕夕。';
+
+  const letterEl = document.getElementById('letter');
+  const signEl = document.getElementById('sign');
+  let idx = 0;
+  let done = false;
+
+  function typewriter() {
+    if (idx <= MESSAGE.length) {
+      const text = MESSAGE.slice(0, idx);
+      letterEl.textContent = text;
+      const cur = document.createElement('span');
+      cur.className = 'cursor';
+      letterEl.appendChild(cur);
+      letterEl.scrollTop = letterEl.scrollHeight;
+      idx++;
+      setTimeout(typewriter, 58);
+    } else {
+      letterEl.textContent = MESSAGE;
+      signEl.classList.add('show');
+      done = true;
+    }
+  }
+
+  /* ================= 音乐 ================= */
+  let audioCtx = null, musicOn = false, musicTimer = null, noteIndex = 0;
+  const musicBtn = document.getElementById('musicBtn');
+
+  const MELODY = [
+    { f: 659.25, d: 0.42 }, { f: 783.99, d: 0.42 }, { f: 1046.50, d: 0.84 }, { f: 987.77, d: 0.42 },
+    { f: 880.00, d: 0.42 }, { f: 783.99, d: 0.84 }, { f: 659.25, d: 0.42 }, { f: 587.33, d: 0.42 },
+    { f: 523.25, d: 0.84 }, { f: 659.25, d: 0.84 }, { f: 880.00, d: 0.42 }, { f: 783.99, d: 0.42 },
+    { f: 698.46, d: 0.42 }, { f: 659.25, d: 0.84 }, { f: 587.33, d: 0.84 }, { f: 523.25, d: 1.3 }
+  ];
+
+  function playNote(freq, dur) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.24, audioCtx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur + 0.05);
+  }
+
+  function scheduleMelody() {
+    if (!musicOn) return;
+    const note = MELODY[noteIndex];
+    playNote(note.f, note.d);
+    musicTimer = setTimeout(function () {
+      noteIndex = (noteIndex + 1) % MELODY.length;
+      scheduleMelody();
+    }, note.d * 1000);
+  }
+
+  function toggleMusic() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (musicOn) {
+      musicOn = false;
+      clearTimeout(musicTimer);
+      musicBtn.classList.remove('playing');
+      musicBtn.textContent = '🎵';
+    } else {
+      musicOn = true;
+      noteIndex = 0;
+      scheduleMelody();
+      musicBtn.classList.add('playing');
+      musicBtn.textContent = '🔊';
+    }
+  }
+  musicBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggleMusic();
+  });
+
+  /* ================= 交互：点击绽放 ================= */
+  let firstClick = true;
+  
+  function burst(e) {
+    const x = e.clientX ?? e.touches[0].clientX;
+    const y = e.clientY ?? e.touches[0].clientY;
+    explode(x, y);
+    
+    // 第一次点击自动开启音乐
+    if (firstClick && !musicOn) {
+      firstClick = false;
+      toggleMusic();
+    }
+  }
+  window.addEventListener('pointerdown', burst);
+  
+  // 情书区域点击不触发烟花
+  letterEl.addEventListener('pointerdown', function(e) {
+    e.stopPropagation();
+  });
+
+  /* ================= 主循环 ================= */
+  let lastLaunch = 0;
+  function loop(t) {
+    drawStars(t);
+    drawMeteors(t);
+
+    if (t - lastLaunch > rand(1500, 2600)) {
+      launchRocket();
+      lastLaunch = t;
+    }
+    drawFireworks();
+    requestAnimationFrame(loop);
+  }
+
+  /* ================= 启动 ================= */
+  resize();
+  requestAnimationFrame(loop);
+  setTimeout(typewriter, 900);
+  setTimeout(launchRocket, 500);
+})();
+</script>
+</body>
+</html>
